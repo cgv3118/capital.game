@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>꽃 이름 맞추기 게임</title>
+    <!-- Tailwind CSS 대신 게임의 분위기에 맞춘 Custom CSS를 사용합니다 -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+
+        body {
+            font-family: 'Jua', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #f0e68c, #dda0dd); /* 연한 노랑에서 연한 보라 그라데이션 */
+            padding: 20px;
+        }
+
+        .game-container {
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .header {
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #4a148c; /* 진한 보라색 */
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .score-board {
+            font-size: 1.2em;
+            color: #6a1b9a;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e1bee7;
+            padding-bottom: 10px;
+        }
+
+        .flower-image-container {
+            margin-bottom: 20px;
+            border: 5px solid #e1bee7;
+            border-radius: 15px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 300px; /* 고정 높이 */
+        }
+
+        .flower-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option-button {
+            background-color: #ffccbc; /* 연한 주황 */
+            color: #d84315; /* 진한 주황 */
+            padding: 15px 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px #ff8a65;
+            line-height: 1.2;
+        }
+
+        .option-button:hover:not(:disabled) {
+            background-color: #ffab91;
+            transform: translateY(-2px);
+            box-shadow: 0 6px #ff8a65;
+        }
+
+        .option-button:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px #ff8a65;
+        }
+
+        .option-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* 정답 및 오답 피드백 스타일 */
+        .option-button.correct {
+            background-color: #a5d6a7; /* 연한 녹색 */
+            color: #1b5e20; /* 진한 녹색 */
+            box-shadow: 0 4px #4caf50;
+        }
+
+        .option-button.wrong {
+            background-color: #ef9a9a; /* 연한 빨강 */
+            color: #b71c1c; /* 진한 빨강 */
+            box-shadow: 0 4px #f44336;
+        }
+        
+        /* 다음 문제 버튼 */
+        .next-button {
+            background-color: #6a1b9a; /* 보라색 */
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 5px #4a148c;
+            display: none; /* 초기에는 숨김 */
+            width: 100%;
+        }
+
+        .next-button:hover {
+            background-color: #8e24aa;
+        }
+
+        .next-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px #4a148c;
+        }
+
+        /* 결과 화면 스타일 */
+        .results {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #e3f2fd;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .results h2 {
+            color: #1565c0;
+            margin-top: 0;
+        }
+
+        .results p {
+            font-size: 1.3em;
+            color: #0d47a1;
+        }
+
+        .restart-button {
+            background-color: #f48fb1; /* 핑크색 */
+            color: #880e4f;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            box-shadow: 0 4px #c2185b;
+        }
+
+        .restart-button:hover {
+            background-color: #f8bbd0;
+        }
+        
+        .message-box {
+            background-color: #fff3e0;
+            color: #e65100;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 1.1em;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: none; /* 초기에는 숨김 */
+        }
+
+        /* 모바일 반응형 디자인 */
+        @media (max-width: 650px) {
+            .game-container {
+                padding: 15px;
+                margin-top: 0;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            .flower-image-container {
+                height: 200px;
+            }
+            .options-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .option-button {
+                font-size: 1em;
+                padding: 12px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🌸 꽃 이름 맞추기 퀴즈 🌼</h1>
+            <p class="score-board" id="score-board">문제 0/0 | 점수: 0</p>
+        </div>
+
+        <div id="quiz-area">
+            <div class="flower-image-container">
+                <!-- 꽃 이미지가 여기에 로드됩니다 -->
+                <img id="flower-image" class="flower-image" alt="퀴즈 꽃 이미지" 
+                     onerror="this.src='https://placehold.co/400x300/e0f7fa/00bcd4?text=이미지+로드+실패'"
+                >
+            </div>
+            
+            <div id="question-text">
+                <!-- 질문 텍스트 (예: 이 꽃의 이름은 무엇일까요?) -->
+                <p style="font-size:1.3em; color: #4a148c; margin-bottom: 15px;">이 꽃의 이름은 무엇일까요?</p>
+            </div>
+
+            <div class="options-grid" id="options-grid">
+                <!-- 보기 버튼이 여기에 생성됩니다 -->
+            </div>
+            
+            <div class="message-box" id="message-box"></div>
+
+            <button class="next-button" id="next-button">
+                다음 문제로 (➡️)
+            </button>
+        </div>
+
+        <div class="results" id="results-area">
+            <h2>🎉 퀴즈 종료! 🎉</h2>
+            <p id="final-score"></p>
+            <button class="restart-button" onclick="initGame()">다시 시작하기 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        // 꽃 이미지 URL은 안전하고 빠르게 로드될 수 있는 플레이스홀더를 사용합니다.
+        // 각 플레이스홀더에는 해당 꽃의 이름이 포함되어 있어, 사용자가 이름을 보고 맞추는 형태로 진행됩니다.
+        const flowerQuestions = [
+            {
+                image: "https://placehold.co/600x400/ffebee/d32f2f?text=장미+%28Rose%29+이미지",
+                name: "장미",
+                options: ["장미", "국화", "카네이션", "백합"]
+            },
+            {
+                image: "https://placehold.co/600x400/fffde7/ffb300?text=해바라기+%28Sunflower%29+이미지",
+                name: "해바라기",
+                options: ["개나리", "해바라기", "코스모스", "민들레"]
+            },
+            {
+                image: "https://placehold.co/600x400/e8f5e9/43a047?text=튤립+%28Tulip%29+이미지",
+                name: "튤립",
+                options: ["수국", "목련", "튤립", "프리지아"]
+            },
+            {
+                image: "https://placehold.co/600x400/fce4ec/ad1457?text=벚꽃+%28Cherry+Blossom%29+이미지",
+                name: "벚꽃",
+                options: ["벚꽃", "진달래", "매화", "복숭아꽃"]
+            },
+            {
+                image: "https://placehold.co/600x400/e0f7fa/00bcd4?text=백합+%28Lily%29+이미지",
+                name: "백합",
+                options: ["국화", "백합", "장미", "데이지"]
+            },
+            {
+                image: "https://placehold.co/600x400/ede7f6/5e35b1?text=진달래+%28Azalea%29+이미지",
+                name: "진달래",
+                options: ["개나리", "철쭉", "진달래", "수국"]
+            },
+            {
+                image: "https://placehold.co/600x400/fbe9e7/bf360c?text=동백꽃+%28Camellia%29+이미지",
+                name: "동백꽃",
+                options: ["동백꽃", "무궁화", "모란", "해당화"]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false; // 중복 클릭 방지 플래그
+
+        const quizArea = document.getElementById('quiz-area');
+        const resultsArea = document.getElementById('results-area');
+        const scoreBoard = document.getElementById('score-board');
+        const flowerImage = document.getElementById('flower-image');
+        const optionsGrid = document.getElementById('options-grid');
+        const nextButton = document.getElementById('next-button');
+        const messageBox = document.getElementById('message-box');
+
+        /**
+         * 게임을 초기화하고 첫 번째 문제를 로드합니다.
+         */
+        function initGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            isAnswered = false;
+            
+            // 결과 화면 숨기고 퀴즈 화면 보이기
+            quizArea.style.display = 'block';
+            resultsArea.style.display = 'none';
+            messageBox.style.display = 'none';
+            nextButton.style.display = 'none';
+            
+            // 문제를 섞어서 게임의 다양성을 높입니다.
+            shuffleArray(flowerQuestions);
+
+            updateScoreBoard();
+            loadQuestion(currentQuestionIndex);
+        }
+
+        /**
+         * 배열 요소를 무작위로 섞습니다 (피셔-예이츠 셔플 알고리즘).
+         * @param {Array} array 섞을 배열
+         */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        /**
+         * 현재 문제를 화면에 로드합니다.
+         * @param {number} index 로드할 문제의 인덱스
+         */
+        function loadQuestion(index) {
+            if (index >= flowerQuestions.length) {
+                showResults();
+                return;
+            }
+
+            isAnswered = false;
+            optionsGrid.innerHTML = ''; // 이전 보기 초기화
+            nextButton.style.display = 'none'; // 다음 버튼 숨기기
+            messageBox.style.display = 'none'; // 메시지 박스 숨기기
+            
+            const currentQuestion = flowerQuestions[index];
+
+            // 1. 이미지 로드
+            flowerImage.src = currentQuestion.image;
+            flowerImage.alt = `${currentQuestion.name} 꽃 이미지`;
+            
+            // 2. 보기 버튼 생성
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-button';
+                button.textContent = option;
+                button.onclick = () => handleAnswer(option, currentQuestion.name, button);
+                optionsGrid.appendChild(button);
+            });
+            
+            updateScoreBoard();
+        }
+
+        /**
+         * 사용자의 답변을 처리하고 정답/오답을 표시합니다.
+         * @param {string} selectedOption 사용자가 선택한 답변
+         * @param {string} correctAnswer 정답
+         * @param {HTMLElement} clickedButton 클릭된 버튼 요소
+         */
+        function handleAnswer(selectedOption, correctAnswer, clickedButton) {
+            if (isAnswered) return; // 이미 답변했으면 무시
+            isAnswered = true;
+
+            let isCorrect = selectedOption === correctAnswer;
+
+            // 모든 버튼 비활성화
+            Array.from(optionsGrid.children).forEach(button => {
+                button.disabled = true;
+                if (button.textContent === correctAnswer) {
+                    button.classList.add('correct'); // 정답은 항상 녹색으로 표시
+                }
+            });
+
+            // 클릭된 버튼에 피드백 표시
+            if (isCorrect) {
+                score++;
+                messageBox.textContent = "✅ 정답입니다! 멋져요!";
+                // 정답 버튼은 이미 .correct 클래스가 추가되었으므로 추가 작업 불필요
+            } else {
+                clickedButton.classList.add('wrong'); // 오답은 빨간색으로 표시
+                messageBox.textContent = `❌ 오답입니다. 정답은 '${correctAnswer}' 였어요.`;
+            }
+
+            messageBox.style.display = 'block';
+            updateScoreBoard();
+            
+            // 다음 문제 버튼 표시
+            nextButton.textContent = currentQuestionIndex < flowerQuestions.length - 1 ? "다음 문제로 (➡️)" : "결과 확인하기 (🏆)";
+            nextButton.style.display = 'block';
+            nextButton.onclick = () => {
+                currentQuestionIndex++;
+                // 다음 문제로 넘어갈 때 모든 버튼에서 피드백 클래스 제거 (깔끔한 전환)
+                Array.from(optionsGrid.children).forEach(button => {
+                    button.classList.remove('correct', 'wrong');
+                });
+                loadQuestion(currentQuestionIndex);
+            };
+        }
+
+        /**
+         * 점수판 UI를 업데이트합니다.
+         */
+        function updateScoreBoard() {
+            scoreBoard.textContent = 
+                `문제 ${currentQuestionIndex + 1}/${flowerQuestions.length} | 점수: ${score}점`;
+        }
+
+        /**
+         * 게임이 끝났을 때 결과를 보여줍니다.
+         */
+        function showResults() {
+            quizArea.style.display = 'none';
+            resultsArea.style.display = 'block';
+            
+            const finalScoreElement = document.getElementById('final-score');
+            finalScoreElement.innerHTML = `총 ${flowerQuestions.length} 문제 중 <strong>${score}개</strong>를 맞히셨습니다.`;
+        }
+
+        // 게임 시작!
+        window.onload = initGame;
+    </script>
+</body>
+</html>
